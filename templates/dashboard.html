@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Email Automation Dashboard</title>
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+
+        body{
+            background: #f4f7fb;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar{
+            background: linear-gradient(45deg,#0d6efd,#00c6ff);
+            padding: 15px;
+        }
+
+        .navbar-brand{
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .logout-btn{
+            background: white;
+            color: #0d6efd;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .dashboard-title{
+            font-weight: bold;
+            color: #1e293b;
+        }
+
+        .card-box{
+            border: none;
+            border-radius: 18px;
+            color: white;
+            padding: 25px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: 0.3s;
+        }
+
+        .card-box:hover{
+            transform: translateY(-5px);
+        }
+
+        .gradient-blue{
+            background: linear-gradient(45deg,#0d6efd,#00c6ff);
+        }
+
+        .gradient-green{
+            background: linear-gradient(45deg,#198754,#20c997);
+        }
+
+        .gradient-orange{
+            background: linear-gradient(45deg,#fd7e14,#ffc107);
+        }
+
+        .gradient-red{
+            background: linear-gradient(45deg,#dc3545,#ff6b81);
+        }
+
+        .card-icon{
+            font-size: 40px;
+            opacity: 0.8;
+        }
+
+        .main-card{
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .btn-custom{
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-weight: bold;
+        }
+
+        .result-box{
+            background: #111827;
+            color: #00ff9d;
+            border-radius: 15px;
+            padding: 20px;
+            min-height: 180px;
+            overflow-x: auto;
+        }
+
+        canvas{
+            background: white;
+            border-radius: 15px;
+            padding: 10px;
+        }
+
+        .section-title{
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #1e293b;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+
+            <span class="navbar-brand">
+                <i class="bi bi-envelope-check-fill"></i>
+                AI Email Automation Dashboard
+            </span>
+
+            <a href="/logout" class="btn logout-btn">
+                <i class="bi bi-box-arrow-right"></i>
+                Logout
+            </a>
+
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+
+        <!-- TOP CARDS -->
+        <div class="row g-4">
+
+            <div class="col-md-3">
+                <div class="card-box gradient-blue">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5>Total Emails</h5>
+                            <h2 id="total">0</h2>
+                        </div>
+
+                        <i class="bi bi-envelope-fill card-icon"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card-box gradient-green">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5>Requests</h5>
+                            <h2 id="requestCount">0</h2>
+                        </div>
+
+                        <i class="bi bi-check-circle-fill card-icon"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card-box gradient-orange">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5>Complaints</h5>
+                            <h2 id="complaintCount">0</h2>
+                        </div>
+
+                        <i class="bi bi-exclamation-triangle-fill card-icon"></i>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card-box gradient-red">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5>Spam Emails</h5>
+                            <h2 id="spamCount">0</h2>
+                        </div>
+
+                        <i class="bi bi-shield-fill-x card-icon"></i>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- EMAIL PROCESSING -->
+        <div class="main-card mt-5">
+
+            <h3 class="section-title">
+                <i class="bi bi-robot"></i>
+                Process New Email
+            </h3>
+
+            <div class="row">
+
+                <div class="col-md-9">
+                    <input type="text"
+                        id="content"
+                        class="form-control form-control-lg"
+                        placeholder="Enter email content here...">
+                </div>
+
+                <div class="col-md-3 d-grid gap-2">
+
+                    <button onclick="processEmail()"
+                        class="btn btn-success btn-custom">
+
+                        <i class="bi bi-cpu-fill"></i>
+                        Process Email
+                    </button>
+
+                    <button onclick="fetchEmails()"
+                        class="btn btn-warning btn-custom">
+
+                        <i class="bi bi-cloud-download-fill"></i>
+                        Fetch Real Emails
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- RESULT -->
+        <div class="main-card mt-4">
+
+            <h3 class="section-title">
+                <i class="bi bi-terminal-fill"></i>
+                System Result
+            </h3>
+
+            <pre id="result" class="result-box">
+Waiting for processing...
+            </pre>
+
+        </div>
+
+        <!-- CHARTS -->
+        <div class="row mt-4">
+
+            <!-- BAR CHART -->
+            <div class="col-md-7">
+
+                <div class="main-card">
+
+                    <h3 class="section-title">
+                        <i class="bi bi-bar-chart-fill"></i>
+                        Email Category Statistics
+                    </h3>
+
+                    <canvas id="emailChart"></canvas>
+
+                </div>
+
+            </div>
+
+            <!-- PIE CHART -->
+            <div class="col-md-5">
+
+                <div class="main-card">
+
+                    <h3 class="section-title">
+                        <i class="bi bi-pie-chart-fill"></i>
+                        Category Distribution
+                    </h3>
+
+                    <canvas id="pieChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+<script>
+
+let emailChart = null;
+let pieChart = null;
+
+
+// ================= PROCESS EMAIL =================
+function processEmail() {
+
+    const content = document.getElementById("content").value;
+
+    fetch("/process_email", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            content: content
+        })
+    })
+
+    .then(res => res.json())
+
+    .then(data => {
+
+        document.getElementById("result").innerText =
+            JSON.stringify(data, null, 2);
+
+        document.getElementById("content").value = "";
+
+        loadStats();
+        loadCharts();
+
+    });
+
+}
+
+
+// ================= FETCH REAL EMAILS =================
+function fetchEmails(){
+
+    fetch("/fetch_emails")
+    .then(res => res.json())
+    .then(data => {
+
+        document.getElementById("result").innerText =
+            JSON.stringify(data, null, 2);
+
+        loadStats();
+        loadCharts();
+
+    });
+
+}
+
+
+// ================= LOAD TOTAL STATS =================
+function loadStats(){
+
+    fetch("/stats")
+    .then(res => res.json())
+    .then(data => {
+
+        document.getElementById("total").innerText =
+            data.total;
+
+    });
+
+}
+
+
+// ================= LOAD CHARTS =================
+function loadCharts(){
+
+    fetch("/category_stats")
+
+    .then(res => res.json())
+
+    .then(data => {
+
+        const labels = Object.keys(data);
+        const values = Object.values(data);
+
+        // Update Cards
+        document.getElementById("requestCount").innerText =
+            data.Request;
+
+        document.getElementById("complaintCount").innerText =
+            data.Complaint;
+
+        document.getElementById("spamCount").innerText =
+            data.Spam;
+
+
+        // BAR CHART
+        const ctx =
+            document.getElementById("emailChart")
+            .getContext("2d");
+
+        if(emailChart){
+            emailChart.destroy();
+        }
+
+        emailChart = new Chart(ctx, {
+
+            type: "bar",
+
+            data: {
+
+                labels: labels,
+
+                datasets: [{
+                    label: "Emails",
+                    data: values,
+                    backgroundColor: [
+                        "#0d6efd",
+                        "#fd7e14",
+                        "#20c997",
+                        "#dc3545"
+                    ],
+                    borderRadius: 10
+                }]
+            },
+
+            options: {
+                responsive: true
+            }
+
+        });
+
+
+        // PIE CHART
+        const pieCtx =
+            document.getElementById("pieChart")
+            .getContext("2d");
+
+        if(pieChart){
+            pieChart.destroy();
+        }
+
+        pieChart = new Chart(pieCtx, {
+
+            type: "doughnut",
+
+            data: {
+
+                labels: labels,
+
+                datasets: [{
+                    data: values,
+                    backgroundColor: [
+                        "#0d6efd",
+                        "#fd7e14",
+                        "#20c997",
+                        "#dc3545"
+                    ]
+                }]
+            }
+
+        });
+
+    });
+
+}
+
+
+// ================= INITIAL LOAD =================
+loadStats();
+loadCharts();
+
+
+// ================= AUTO REFRESH =================
+setInterval(() => {
+
+    loadStats();
+    loadCharts();
+
+}, 30000);
+
+</script>
+
+</body>
+</html>
