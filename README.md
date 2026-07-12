@@ -118,7 +118,7 @@ All core modules have been tested and verified to work successfully. The system 
 
 **Katrovath Ramu Naik**
 - Email: katrovathramunaik@gmail.com
-- Phone: +91 94928 59288
+- Phone: +91 9492659298
 - GitHub: [@katrovathramunaik](https://github.com/katrovathramunaik)
 
 ## License
